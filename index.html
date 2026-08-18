@@ -251,8 +251,8 @@
 
   .stage-scroll{
     flex:1;
-    overflow-x:auto;
-    overflow-y:hidden;
+    overflow-y:auto;
+    overflow-x:hidden;
     position:relative;
   }
   .stage-scroll svg{display:block;}
@@ -354,6 +354,10 @@
             <input id="fTitle" name="title" type="text" placeholder="Started college" required>
           </div>
           <div class="field">
+            <label for="fPlace">Place (optional)</label>
+            <input id="fPlace" name="place" type="text" placeholder="Bangkok, Thailand">
+          </div>
+          <div class="field">
             <label for="fCategory">Category</label>
             <select id="fCategory" name="category">
               <option value="milestone">Milestone</option>
@@ -420,7 +424,7 @@
       </div>
     </div>
 
-    <div class="stage-scroll" id="stageScroll" tabindex="0" aria-label="Scrollable timeline, use arrow keys to jump between stops">
+    <div class="stage-scroll" id="stageScroll" tabindex="0" aria-label="Scrollable timeline, use up and down arrow keys to jump between stops">
       <svg id="timelineSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Life timeline rail"></svg>
       <div class="empty-state" id="emptyState" hidden>
         <div>No stops yet.</div>
@@ -454,7 +458,7 @@
   };
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var STORAGE_KEY = 'life-line:events:v1';
-  var PAD_LEFT = 50, PAD_RIGHT = 140, STAGE_HEIGHT = 460, RAIL_Y = 230;
+  var PAD_TOP = 60, PAD_BOTTOM = 170, EMPTY_HEIGHT = 480;
   var LANE_STEMS = [46, 84, 122];
   var SPEED_MS = {
     slow:{pan:900, hold:1700},
@@ -462,18 +466,18 @@
     fast:{pan:320, hold:650}
   };
   var SAMPLE_EVENTS = [
-    {year:1994, month:null, title:'Born', category:'milestone', description:'The line begins.'},
-    {year:1999, month:8, title:'Started kindergarten', category:'education', description:''},
-    {year:2012, month:6, title:'Graduated high school', category:'education', description:'Walked the stage, mixed feelings.'},
-    {year:2012, month:8, title:'Started college', category:'education', description:'Moved into the dorms.'},
-    {year:2016, month:5, title:'Graduated college', category:'education', description:'Business degree in hand.'},
-    {year:2016, month:7, title:'First job, junior analyst', category:'work', description:'First real paycheck.'},
-    {year:2018, month:3, title:'Backpacked Southeast Asia', category:'travel', description:'Three months, one backpack.'},
-    {year:2019, month:9, title:'Promoted to senior analyst', category:'work', description:''},
-    {year:2020, month:2, title:'Moved to Chicago', category:'personal', description:'New city, new apartment.'},
-    {year:2021, month:11, title:'Met my partner', category:'personal', description:"At a mutual friend's birthday."},
-    {year:2023, month:6, title:'Switched careers to product design', category:'work', description:'Scary, but worth it.'},
-    {year:2025, month:4, title:'Bought a home', category:'milestone', description:'Finally, a place of our own.'}
+    {year:1994, month:null, title:'Born', place:'Columbus, OH', category:'milestone', description:'The line begins.'},
+    {year:1999, month:8, title:'Started kindergarten', place:'', category:'education', description:''},
+    {year:2012, month:6, title:'Graduated high school', place:'', category:'education', description:'Walked the stage, mixed feelings.'},
+    {year:2012, month:8, title:'Started college', place:'Ann Arbor, MI', category:'education', description:'Moved into the dorms.'},
+    {year:2016, month:5, title:'Graduated college', place:'Ann Arbor, MI', category:'education', description:'Business degree in hand.'},
+    {year:2016, month:7, title:'First job, junior analyst', place:'Columbus, OH', category:'work', description:'First real paycheck.'},
+    {year:2018, month:3, title:'Backpacked Southeast Asia', place:'Bangkok, Thailand', category:'travel', description:'Three months, one backpack.'},
+    {year:2019, month:9, title:'Promoted to senior analyst', place:'', category:'work', description:''},
+    {year:2020, month:2, title:'Moved to Chicago', place:'Chicago, IL', category:'personal', description:'New city, new apartment.'},
+    {year:2021, month:11, title:'Met my partner', place:'Chicago, IL', category:'personal', description:"At a mutual friend's birthday."},
+    {year:2023, month:6, title:'Switched careers to product design', place:'', category:'work', description:'Scary, but worth it.'},
+    {year:2025, month:4, title:'Bought a home', place:'Chicago, IL', category:'milestone', description:'Finally, a place of our own.'}
   ];
 
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -495,7 +499,7 @@
   var els = {};
   [
     'shareBanner','makeMineBtn','eventForm','eventFieldset','fYear','fMonth','fTitle',
-    'fCategory','fNote','submitBtn','cancelEditBtn','copyLinkBtn','exportJsonBtn',
+    'fPlace','fCategory','fNote','submitBtn','cancelEditBtn','copyLinkBtn','exportJsonBtn',
     'importJsonBtn','importFileInput','exportSvgBtn','exportPngBtn','loadSampleBtn',
     'clearAllBtn','statusMsg','stopCount','eventList','readout','rideBtn','rideIcon',
     'rideLabel','scrubber','speedSelect','zoomSlider','stageScroll','timelineSvg',
@@ -536,6 +540,7 @@
       year: Math.round(year),
       month: month,
       title: String(raw.title || raw.description === undefined ? (raw.title || '') : raw.title || '').trim() || 'Untitled',
+      place: String(raw.place || '').trim(),
       description: String(raw.description || raw.note || '').trim(),
       category: category
     };
@@ -566,7 +571,7 @@
   /* ---------------- share link ---------------- */
   function encodeShare(events){
     var json = JSON.stringify(events.map(function(e){
-      return {y:e.year, m:e.month, t:e.title, d:e.description, c:e.category};
+      return {y:e.year, m:e.month, t:e.title, p:e.place, d:e.description, c:e.category};
     }));
     var b64 = btoa(unescape(encodeURIComponent(json)));
     return b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -578,7 +583,7 @@
     var arr = JSON.parse(json);
     if(!Array.isArray(arr)) throw new Error('bad payload');
     return arr.map(function(e){
-      return normalizeEvent({year:e.y, month:e.m, title:e.t, description:e.d, category:e.c});
+      return normalizeEvent({year:e.y, month:e.m, title:e.t, place:e.p, description:e.d, category:e.c});
     });
   }
   function copyShareLink(){
@@ -608,6 +613,7 @@
     els.fYear.value = ev.year;
     els.fMonth.value = ev.month === null ? '' : String(ev.month);
     els.fTitle.value = ev.title;
+    els.fPlace.value = ev.place;
     els.fCategory.value = ev.category;
     els.fNote.value = ev.description;
     state.editingId = ev.id;
@@ -630,6 +636,7 @@
       year: year,
       month: monthVal === '' ? null : parseInt(monthVal, 10),
       title: title,
+      place: els.fPlace.value.trim(),
       description: els.fNote.value.trim(),
       category: els.fCategory.value
     });
@@ -761,9 +768,10 @@
 
     if(evs.length === 0){
       var w = els.stageScroll.clientWidth || 600;
+      var h = els.stageScroll.clientHeight || EMPTY_HEIGHT;
       svg.setAttribute('width', w);
-      svg.setAttribute('height', STAGE_HEIGHT);
-      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + STAGE_HEIGHT);
+      svg.setAttribute('height', h);
+      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
       els.emptyState.hidden = false;
       els.rideBtn.disabled = true;
       renderMeta.minDec = 0; renderMeta.maxDec = 0;
@@ -780,8 +788,8 @@
     var maxDec = Math.max(lastDec, tDec);
     var minDec = firstDec;
     var span = Math.max(maxDec - minDec, 0.5);
-    var width = Math.max(PAD_LEFT + span * state.pxPerYear + PAD_RIGHT, els.stageScroll.clientWidth || 0);
-    var height = STAGE_HEIGHT;
+    var width = Math.max(els.stageScroll.clientWidth || 0, 320);
+    var height = PAD_TOP + span * state.pxPerYear + PAD_BOTTOM;
 
     renderMeta.minDec = minDec;
     renderMeta.maxDec = maxDec;
@@ -790,19 +798,22 @@
     svg.setAttribute('height', height);
     svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
 
-    function xOf(dec){ return PAD_LEFT + (dec - minDec) * state.pxPerYear; }
+    var RAIL_X = Math.round(width / 2);
+    var maxLabelWidth = Math.max(90, Math.min(180, RAIL_X - 70));
 
-    // year ticks
+    function yOf(dec){ return PAD_TOP + (dec - minDec) * state.pxPerYear; }
+
+    // year ticks: faint full-width gridlines, year label at the left edge
     var minYear = Math.floor(minDec);
     var maxYear = Math.ceil(maxDec);
     var step = state.pxPerYear < 26 ? 5 : 1;
-    var tickY = height - 26;
     var startTick = Math.ceil(minYear / step) * step;
     for(var y = startTick; y <= maxYear; y += step){
-      var tx = xOf(y);
-      var tick = svgEl('line', {x1:tx, y1:tickY, x2:tx, y2:tickY+7, stroke:'#39434F', 'stroke-width':1});
-      svg.appendChild(tick);
-      var lbl = svgText(tx, tickY + 20, String(y), 'lbl-date');
+      var ty = yOf(y);
+      var grid = svgEl('line', {x1:0, y1:ty, x2:width, y2:ty, stroke:'#1C232C', 'stroke-width':1});
+      svg.appendChild(grid);
+      var lbl = svgText(8, ty - 5, String(y), 'lbl-date');
+      lbl.setAttribute('text-anchor', 'start');
       lbl.setAttribute('fill', '#8A97A6');
       lbl.setAttribute('font-size', '10.5');
       svg.appendChild(lbl);
@@ -810,19 +821,19 @@
 
     // colored rail segments between stops
     for(var i = 1; i < evs.length; i++){
-      var x1 = xOf(decDate(evs[i-1]));
-      var x2 = xOf(decDate(evs[i]));
+      var y1 = yOf(decDate(evs[i-1]));
+      var y2 = yOf(decDate(evs[i]));
       var color = CATEGORIES[evs[i].category].color;
-      var seg = svgEl('line', {x1:x1, y1:RAIL_Y, x2:x2, y2:RAIL_Y, stroke:color, 'stroke-width':5, 'stroke-linecap':'round'});
+      var seg = svgEl('line', {x1:RAIL_X, y1:y1, x2:RAIL_X, y2:y2, stroke:color, 'stroke-width':5, 'stroke-linecap':'round'});
       svg.appendChild(seg);
     }
 
     // dashed "still going" extension to today
-    var lastX = xOf(lastDec);
-    var todayX = xOf(tDec);
+    var lastY = yOf(lastDec);
+    var todayY = yOf(tDec);
     if(tDec > lastDec + 1e-6){
       var dashed = svgEl('line', {
-        x1:lastX, y1:RAIL_Y, x2:todayX, y2:RAIL_Y,
+        x1:RAIL_X, y1:lastY, x2:RAIL_X, y2:todayY,
         stroke:'#39434F', 'stroke-width':4, 'stroke-linecap':'round', 'stroke-dasharray':'2 8'
       });
       svg.appendChild(dashed);
@@ -830,44 +841,47 @@
 
     // stations
     evs.forEach(function(ev, idx){
-      var x = xOf(decDate(ev));
-      var side = idx % 2 === 0 ? -1 : 1;
+      var sy = yOf(decDate(ev));
+      var side = idx % 2 === 0 ? -1 : 1; // -1 = left of rail, 1 = right of rail
       var lane = Math.floor(idx / 2) % LANE_STEMS.length;
       var stemLen = LANE_STEMS[lane];
-      var stemEndY = RAIL_Y + side * stemLen;
+      var stemEndX = RAIL_X + side * stemLen;
       var color = CATEGORIES[ev.category].color;
       var age = ageOf(ev, first);
 
       var g = svgEl('g', {'class':'station', 'data-index':idx});
 
-      var stem = svgEl('line', {x1:x, y1:RAIL_Y, x2:x, y2:stemEndY, stroke:'#39434F', 'stroke-width':1.5});
+      var stem = svgEl('line', {x1:RAIL_X, y1:sy, x2:stemEndX, y2:sy, stroke:'#39434F', 'stroke-width':1.5});
       g.appendChild(stem);
 
       var hitwrap = svgEl('g', {'class':'hitwrap'});
       if(idx === 0){
-        hitwrap.appendChild(svgEl('circle', {cx:x, cy:RAIL_Y, r:11, fill:'none', stroke:color, 'stroke-width':2}));
+        hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:11, fill:'none', stroke:color, 'stroke-width':2}));
       }
       if(idx === evs.length - 1){
-        hitwrap.appendChild(svgEl('circle', {cx:x, cy:RAIL_Y, r:9, fill:color}));
+        hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:9, fill:color}));
       }
-      hitwrap.appendChild(svgEl('circle', {cx:x, cy:RAIL_Y, r:6.5, fill:'#0C0F14', stroke:color, 'stroke-width':2.5}));
-      hitwrap.appendChild(svgEl('circle', {cx:x, cy:RAIL_Y, r:2.5, fill:color}));
+      hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:6.5, fill:'#0C0F14', stroke:color, 'stroke-width':2.5}));
+      hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:2.5, fill:color}));
       g.appendChild(hitwrap);
 
-      var endDot = svgEl('circle', {cx:x, cy:stemEndY, r:3, fill:color});
+      var endDot = svgEl('circle', {cx:stemEndX, cy:sy, r:3, fill:color});
       g.appendChild(endDot);
 
-      var dateStr = formatDate(ev) + (age !== null ? ' · AGE ' + age : '');
-      var titleLines = wrapText(ev.title, '700 13px "Public Sans",sans-serif', 150, 1);
-      var noteLines = ev.description ? wrapText(ev.description, '400 11px "Public Sans",sans-serif', 150, 2) : [];
-      var lines = [{text:dateStr, cls:'lbl-date', size:10, fill:'#8A97A6'}];
+      var dateStr = formatDate(ev) + (age !== null ? ' · AGE ' + age : '') + (ev.place ? ' · ' + ev.place : '');
+      var dateLines = wrapText(dateStr, '500 10px "IBM Plex Mono",monospace', maxLabelWidth, 1);
+      var titleLines = wrapText(ev.title, '700 13px "Public Sans",sans-serif', maxLabelWidth, 1);
+      var noteLines = ev.description ? wrapText(ev.description, '400 11px "Public Sans",sans-serif', maxLabelWidth, 2) : [];
+      var lines = [{text:dateLines[0] || dateStr, cls:'lbl-date', size:10, fill:'#8A97A6'}];
       titleLines.forEach(function(t){ lines.push({text:t, cls:'lbl-title', size:13, fill:'#E8ECF1', weight:700}); });
       noteLines.forEach(function(t){ lines.push({text:t, cls:'lbl-note', size:11, fill:'#8A97A6'}); });
       var lineHeight = 15;
-      var gap = 14;
-      var startY = side === 1 ? (stemEndY + gap + 4) : (stemEndY - gap - (lines.length-1)*lineHeight);
+      var textX = stemEndX + side * 8;
+      var anchor = side === 1 ? 'start' : 'end';
+      var startY = sy - ((lines.length - 1) * lineHeight) / 2 + 4;
       lines.forEach(function(ln, li){
-        var t = svgText(x, startY + li*lineHeight, ln.text, ln.cls);
+        var t = svgText(textX, startY + li*lineHeight, ln.text, ln.cls);
+        t.setAttribute('text-anchor', anchor);
         t.setAttribute('fill', ln.fill);
         t.setAttribute('font-size', ln.size);
         if(ln.weight) t.setAttribute('font-weight', ln.weight);
@@ -879,14 +893,15 @@
 
     // today marker
     var tSide = evs.length % 2 === 0 ? -1 : 1;
-    var tStemEnd = RAIL_Y + tSide * 40;
+    var tStemEnd = RAIL_X + tSide * 46;
     var tg = svgEl('g', {'class':'today-marker'});
-    tg.appendChild(svgEl('line', {x1:todayX, y1:RAIL_Y, x2:todayX, y2:tStemEnd, stroke:'#39434F', 'stroke-width':1.5}));
-    tg.appendChild(svgEl('circle', {cx:todayX, cy:RAIL_Y, r:5, fill:'none', stroke:'#E8ECF1', 'stroke-width':2, 'class':'today-pulse'}));
-    tg.appendChild(svgEl('circle', {cx:todayX, cy:RAIL_Y, r:4, fill:'#E8ECF1'}));
+    tg.appendChild(svgEl('line', {x1:RAIL_X, y1:todayY, x2:tStemEnd, y2:todayY, stroke:'#39434F', 'stroke-width':1.5}));
+    tg.appendChild(svgEl('circle', {cx:RAIL_X, cy:todayY, r:5, fill:'none', stroke:'#E8ECF1', 'stroke-width':2, 'class':'today-pulse'}));
+    tg.appendChild(svgEl('circle', {cx:RAIL_X, cy:todayY, r:4, fill:'#E8ECF1'}));
     var todayAge = ageOf({year:Math.floor(tDec), month:null}, first);
-    var todayLbl = svgText(todayX, tSide === 1 ? tStemEnd + 16 : tStemEnd - 6,
+    var todayLbl = svgText(tStemEnd + tSide*8, todayY + 4,
       'TODAY · AGE ' + (todayAge !== null ? todayAge : 0), 'lbl-date');
+    todayLbl.setAttribute('text-anchor', tSide === 1 ? 'start' : 'end');
     todayLbl.setAttribute('fill', '#E8ECF1');
     todayLbl.setAttribute('font-size', '10.5');
     todayLbl.setAttribute('font-weight', '600');
@@ -919,11 +934,11 @@
   }
 
   /* ---------------- focus / camera ---------------- */
-  function xOfIndex(idx){
+  function yOfIndex(idx){
     var evs = sortedEvents();
     var ev = evs[idx];
     if(!ev) return 0;
-    return PAD_LEFT + (decDate(ev) - renderMeta.minDec) * state.pxPerYear;
+    return PAD_TOP + (decDate(ev) - renderMeta.minDec) * state.pxPerYear;
   }
   function focusStop(idx, opts){
     var evs = sortedEvents();
@@ -931,13 +946,13 @@
     state.activeIndex = idx;
     applyActiveHighlight();
     updateReadout(idx);
-    var x = xOfIndex(idx);
-    var target = Math.max(0, x - els.stageScroll.clientWidth / 2);
+    var y = yOfIndex(idx);
+    var target = Math.max(0, y - els.stageScroll.clientHeight / 2);
     var animate = opts && opts.animate && !reducedMotion;
     if(animate){
-      els.stageScroll.scrollTo({left:target, behavior:'smooth'});
+      els.stageScroll.scrollTo({top:target, behavior:'smooth'});
     } else {
-      els.stageScroll.scrollLeft = target;
+      els.stageScroll.scrollTop = target;
     }
   }
 
@@ -977,18 +992,18 @@
   /* ---------------- scrubber / scroll sync ---------------- */
   function updateScrubberFromScroll(){
     if(scrubDragging) return;
-    var max = els.timelineSvg.width.baseVal.value - els.stageScroll.clientWidth;
-    var val = max > 0 ? Math.round((els.stageScroll.scrollLeft / max) * 1000) : 0;
+    var max = els.timelineSvg.height.baseVal.value - els.stageScroll.clientHeight;
+    var val = max > 0 ? Math.round((els.stageScroll.scrollTop / max) * 1000) : 0;
     els.scrubber.value = Math.max(0, Math.min(1000, val));
   }
   function nearestIndexToViewportCenter(){
     var evs = sortedEvents();
     if(evs.length === 0) return -1;
-    var center = els.stageScroll.scrollLeft + els.stageScroll.clientWidth/2;
+    var center = els.stageScroll.scrollTop + els.stageScroll.clientHeight/2;
     var best = 0, bestDist = Infinity;
     evs.forEach(function(ev, idx){
-      var x = xOfIndex(idx);
-      var dist = Math.abs(x - center);
+      var y = yOfIndex(idx);
+      var dist = Math.abs(y - center);
       if(dist < bestDist){ bestDist = dist; best = idx; }
     });
     return best;
@@ -1015,11 +1030,11 @@
   function onZoomChange(newPx){
     var scrollWrap = els.stageScroll;
     var oldMin = renderMeta.minDec;
-    var oldCenterDec = oldMin + (scrollWrap.scrollLeft + scrollWrap.clientWidth/2 - PAD_LEFT) / state.pxPerYear;
+    var oldCenterDec = oldMin + (scrollWrap.scrollTop + scrollWrap.clientHeight/2 - PAD_TOP) / state.pxPerYear;
     state.pxPerYear = newPx;
     renderSVG();
-    var newX = PAD_LEFT + (oldCenterDec - renderMeta.minDec) * state.pxPerYear;
-    scrollWrap.scrollLeft = Math.max(0, newX - scrollWrap.clientWidth/2);
+    var newY = PAD_TOP + (oldCenterDec - renderMeta.minDec) * state.pxPerYear;
+    scrollWrap.scrollTop = Math.max(0, newY - scrollWrap.clientHeight/2);
     updateScrubberFromScroll();
   }
 
@@ -1153,13 +1168,14 @@
   }
   function onKeydown(e){
     if(isTypingTarget(document.activeElement)) return;
-    if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
       var evs = sortedEvents();
       if(evs.length === 0) return;
       stopRide();
+      var forward = e.key === 'ArrowDown' || e.key === 'ArrowRight';
       var next = state.activeIndex;
       if(next < 0) next = 0;
-      else next = e.key === 'ArrowRight' ? Math.min(evs.length-1, next+1) : Math.max(0, next-1);
+      else next = forward ? Math.min(evs.length-1, next+1) : Math.max(0, next-1);
       focusStop(next, {animate:true});
       e.preventDefault();
     }
@@ -1216,16 +1232,18 @@
     window.addEventListener('touchend', function(){ scrubDragging = false; });
     els.scrubber.addEventListener('input', function(){
       stopRide();
-      var max = els.timelineSvg.width.baseVal.value - els.stageScroll.clientWidth;
-      els.stageScroll.scrollLeft = max > 0 ? (els.scrubber.value/1000) * max : 0;
+      var max = els.timelineSvg.height.baseVal.value - els.stageScroll.clientHeight;
+      els.stageScroll.scrollTop = max > 0 ? (els.scrubber.value/1000) * max : 0;
     });
     els.zoomSlider.addEventListener('input', function(){
       onZoomChange(parseInt(els.zoomSlider.value, 10));
     });
     els.stageScroll.addEventListener('scroll', onStageScroll, {passive:true});
     document.addEventListener('keydown', onKeydown);
+    var resizeTimer = null;
     window.addEventListener('resize', function(){
-      if(sortedEvents().length === 0) renderSVG();
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(renderSVG, 150);
     });
 
     renderAll();

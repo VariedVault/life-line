@@ -1,7 +1,7 @@
 # Life Line
 
 Your life, drawn as a subway map. Add the stops — born, moved, graduated, first job,
-whatever mattered — and Life Line lays them out on a horizontal rail, spaced by real
+whatever mattered — and Life Line lays them out on a vertical rail, spaced by real
 time, so you can scroll or "ride the line" from your first stop to today.
 
 **Live demo:** https://variedvault.github.io/life-line/
@@ -11,7 +11,7 @@ Everything you enter stays in your browser.
 
 ## Features
 
-- Time-proportional rail — a six-year gap is drawn six times as wide as a one-year gap
+- Time-proportional rail — a six-year gap is drawn six times as tall as a one-year gap
 - Ride the line: an animated camera pass through every stop, oldest to newest
 - Zoom and scrub the timeline by hand
 - A live "today" marker with your current age, plus a dashed "still going" segment
@@ -46,6 +46,7 @@ Every event is normalized to this shape internally, and this is what
   "year": 1994,
   "month": null,
   "title": "Born",
+  "place": "Columbus, OH",
   "description": "The line begins.",
   "category": "milestone"
 }
@@ -54,6 +55,7 @@ Every event is normalized to this shape internally, and this is what
 - `year` — required, integer
 - `month` — `1`–`12`, or `null` if you only know the year
 - `title` — required, short label shown on the rail
+- `place` — optional, shown inline next to the date (e.g. for travel stops)
 - `description` — optional, a line or two, wraps under the title
 - `category` — one of `milestone`, `work`, `education`, `travel`, `personal`
 
@@ -70,7 +72,7 @@ Everything below lives in the `<style>` and `<script>` blocks at the top of
 | Category colors & labels | `CATEGORIES` object near the top of the `<script>` block |
 | Dark theme colors (bg, panel, rail, text) | CSS custom properties in `:root` |
 | Sample/demo life | `SAMPLE_EVENTS` array in the `<script>` block (also mirrored in `life-line.example.json`) |
-| Rail spacing, lane heights, ride speed | `PAD_LEFT`, `LANE_STEMS`, `SPEED_MS` constants |
+| Rail spacing, lane widths, ride speed | `PAD_TOP`, `PAD_BOTTOM`, `LANE_STEMS`, `SPEED_MS` constants |
 | Fonts | the Google Fonts `<link>` in `<head>` (Archivo / IBM Plex Mono / Public Sans) |
 
 ## Privacy
