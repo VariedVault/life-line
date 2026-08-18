@@ -31,6 +31,7 @@
     color:var(--text);
     font-family:'Public Sans',system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
   }
   h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;margin:0;}
   button, input, select, textarea{font-family:inherit;color:inherit;}
@@ -39,8 +40,9 @@
 
   .app{
     display:flex;
-    min-height:100vh;
+    height:100vh;
     width:100%;
+    overflow:hidden;
   }
 
   /* ---------- LEFT PANE ---------- */
@@ -72,6 +74,7 @@
     flex-direction:column;
     gap:8px;
   }
+  .banner[hidden]{display:none;}
   .banner strong{color:var(--travel);}
   .banner button{
     align-self:flex-start;
@@ -111,7 +114,7 @@
   }
   .field textarea{resize:vertical;min-height:52px;}
   .row2{display:flex;gap:10px;}
-  .row2 .field{flex:1;}
+  .row2 .field{flex:1;min-width:0;}
 
   .form-actions{display:flex;gap:8px;margin-top:14px;}
   .btn{
@@ -198,6 +201,7 @@
     display:flex;
     flex-direction:column;
     min-width:0;
+    min-height:0;
     background:var(--bg);
   }
   .stage-header{
@@ -251,6 +255,7 @@
 
   .stage-scroll{
     flex:1;
+    min-height:0;
     overflow-y:auto;
     overflow-x:hidden;
     position:relative;
@@ -269,6 +274,7 @@
     text-align:center;
     padding:20px;
   }
+  .empty-state[hidden]{display:none;}
   .empty-state button{margin-top:4px;}
 
   .legend{
@@ -301,14 +307,22 @@
   }
 
   @media (max-width:900px){
-    .app{flex-direction:column;}
+    .app{
+      flex-direction:column;
+      height:auto;
+      min-height:100vh;
+      overflow:visible;
+    }
     .editor{
       width:100%;
       max-height:none;
       border-right:none;
       border-bottom:1px solid var(--rail);
     }
-    .stage{min-height:70vh;}
+    .stage{
+      min-height:0;
+      height:70vh;
+    }
   }
 </style>
 </head>
