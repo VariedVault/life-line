@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life Line — your life as a transit map</title>
+<meta name="description" content="Turn your life events into a subway-map timeline. No account, no backend — everything stays in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0F14;
+    --panel:#141A22;
+    --panel-2:#182030;
+    --rail:#39434F;
+    --text:#E8ECF1;
+    --muted:#8A97A6;
+    --milestone:#FF5A47;
+    --work:#35C4A8;
+    --education:#FFC145;
+    --travel:#6E9BFF;
+    --personal:#C77DFF;
+    --focus:#6E9BFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Public Sans',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;margin:0;}
+  button, input, select, textarea{font-family:inherit;color:inherit;}
+  button{cursor:pointer;}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+
+  .app{
+    display:flex;
+    min-height:100vh;
+    width:100%;
+  }
+
+  /* ---------- LEFT PANE ---------- */
+  .editor{
+    width:360px;
+    min-width:300px;
+    flex-shrink:0;
+    background:var(--panel);
+    border-right:1px solid var(--rail);
+    display:flex;
+    flex-direction:column;
+    max-height:100vh;
+    overflow-y:auto;
+  }
+  .editor-inner{padding:20px 20px 32px;}
+  .brand{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;}
+  .brand h1{font-size:22px;font-weight:800;letter-spacing:-0.02em;}
+  .brand .dot{color:var(--milestone);}
+  .tagline{color:var(--muted);font-size:12.5px;margin:0 0 18px;line-height:1.4;}
+
+  .banner{
+    background:var(--panel-2);
+    border:1px solid var(--travel);
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:12.5px;
+    margin-bottom:16px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .banner strong{color:var(--travel);}
+  .banner button{
+    align-self:flex-start;
+    background:var(--travel);
+    color:#0C0F14;
+    border:none;
+    border-radius:6px;
+    padding:6px 10px;
+    font-weight:600;
+    font-size:12px;
+  }
+
+  fieldset{border:none;margin:0;padding:0;}
+  legend.sr-only, .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+
+  .field{margin-bottom:12px;}
+  .field label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:5px;
+  }
+  .field input, .field select, .field textarea{
+    width:100%;
+    background:#0F141C;
+    border:1px solid var(--rail);
+    border-radius:6px;
+    padding:8px 9px;
+    font-size:13.5px;
+    color:var(--text);
+  }
+  .field textarea{resize:vertical;min-height:52px;}
+  .row2{display:flex;gap:10px;}
+  .row2 .field{flex:1;}
+
+  .form-actions{display:flex;gap:8px;margin-top:14px;}
+  .btn{
+    border:1px solid var(--rail);
+    background:#0F141C;
+    color:var(--text);
+    border-radius:6px;
+    padding:8px 12px;
+    font-size:12.5px;
+    font-weight:600;
+  }
+  .btn:hover{border-color:var(--travel);}
+  .btn-primary{
+    background:var(--travel);
+    border-color:var(--travel);
+    color:#0C0F14;
+    flex:1;
+  }
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  h2.section{
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    font-family:'IBM Plex Mono',monospace;
+    margin:22px 0 10px;
+  }
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
+  .toolbar .btn{padding:6px 9px;font-size:11.5px;}
+
+  .status{
+    min-height:16px;
+    font-size:11.5px;
+    color:var(--work);
+    margin:4px 0 0;
+  }
+
+  .event-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .event-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#0F141C;
+    border:1px solid var(--rail);
+    border-radius:7px;
+    padding:8px 9px;
+  }
+  .event-row[role="button"]{cursor:pointer;}
+  .event-row[role="button"]:hover{border-color:var(--travel);}
+  .event-row.editing{border-color:var(--travel);background:#101a28;}
+  .dot-cat{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .event-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .event-title{
+    flex:1;
+    font-size:12.5px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .row-del{
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-size:15px;
+    line-height:1;
+    padding:4px 6px;
+    border-radius:5px;
+    flex-shrink:0;
+  }
+  .row-del:hover{color:var(--milestone);background:rgba(255,90,71,.12);}
+  .empty-list{color:var(--muted);font-size:12.5px;padding:8px 2px;}
+
+  /* ---------- RIGHT PANE ---------- */
+  .stage{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    background:var(--bg);
+  }
+  .stage-header{
+    padding:16px 22px 8px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .readout{
+    font-size:13.5px;
+    color:var(--text);
+    min-height:20px;
+  }
+  .readout .muted{color:var(--muted);}
+
+  .controls{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:8px 22px;
+    flex-wrap:wrap;
+    border-bottom:1px solid var(--rail);
+  }
+  .ctrl-group{display:flex;align-items:center;gap:7px;}
+  .ctrl-group label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .ride-btn{
+    display:flex;align-items:center;gap:6px;
+    background:var(--milestone);
+    color:#0C0F14;
+    border:none;
+    border-radius:20px;
+    padding:8px 16px;
+    font-weight:700;
+    font-size:13px;
+  }
+  .ride-btn:hover{filter:brightness(1.08);}
+  .ride-btn.playing{background:var(--work);}
+  input[type="range"]{width:120px;accent-color:var(--travel);}
+  select.small{
+    background:#0F141C;border:1px solid var(--rail);color:var(--text);
+    border-radius:6px;padding:5px 7px;font-size:12px;
+  }
+
+  .stage-scroll{
+    flex:1;
+    overflow-x:auto;
+    overflow-y:hidden;
+    position:relative;
+  }
+  .stage-scroll svg{display:block;}
+  .empty-state{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:10px;
+    color:var(--muted);
+    font-size:13.5px;
+    text-align:center;
+    padding:20px;
+  }
+  .empty-state button{margin-top:4px;}
+
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    padding:12px 22px 18px;
+    border-top:1px solid var(--rail);
+  }
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+  .legend-dot{width:10px;height:10px;border-radius:50%;}
+
+  .lbl-date{font-family:'IBM Plex Mono',monospace;}
+  .lbl-title{font-family:'Public Sans',sans-serif;}
+  .lbl-note{font-family:'Public Sans',sans-serif;}
+
+  .hitwrap{transform-box:fill-box;transform-origin:center;transition:transform .25s ease;}
+  .station.active .hitwrap{transform:scale(1.55);}
+
+  .today-pulse{animation:pulse 1.8s ease-out infinite;}
+  @keyframes pulse{
+    0%{r:5;stroke-opacity:.9;}
+    75%{r:16;stroke-opacity:0;}
+    100%{r:16;stroke-opacity:0;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .today-pulse{animation:none;}
+    .hitwrap{transition:none;}
+  }
+
+  @media (max-width:900px){
+    .app{flex-direction:column;}
+    .editor{
+      width:100%;
+      max-height:none;
+      border-right:none;
+      border-bottom:1px solid var(--rail);
+    }
+    .stage{min-height:70vh;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= LEFT: EDITOR ================= -->
+  <section class="editor" aria-label="Life event editor">
+    <div class="editor-inner">
+      <div class="brand">
+        <h1>Life Line<span class="dot">.</span></h1>
+      </div>
+      <p class="tagline">Your life, drawn as a subway map. Add stops below, then ride the line on the right.</p>
+
+      <div id="shareBanner" class="banner" hidden>
+        <div><strong>You're viewing a shared line.</strong> Editing is off so nothing gets overwritten.</div>
+        <button id="makeMineBtn" type="button">Make it mine</button>
+      </div>
+
+      <form id="eventForm" novalidate>
+        <fieldset id="eventFieldset">
+          <legend class="sr-only">Add or edit a life event</legend>
+          <div class="row2">
+            <div class="field">
+              <label for="fYear">Year</label>
+              <input id="fYear" name="year" type="number" inputmode="numeric" placeholder="1994" required>
+            </div>
+            <div class="field">
+              <label for="fMonth">Month</label>
+              <select id="fMonth" name="month">
+                <option value="">—</option>
+                <option value="1">Jan</option><option value="2">Feb</option>
+                <option value="3">Mar</option><option value="4">Apr</option>
+                <option value="5">May</option><option value="6">Jun</option>
+                <option value="7">Jul</option><option value="8">Aug</option>
+                <option value="9">Sep</option><option value="10">Oct</option>
+                <option value="11">Nov</option><option value="12">Dec</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fTitle">Title</label>
+            <input id="fTitle" name="title" type="text" placeholder="Started college" required>
+          </div>
+          <div class="field">
+            <label for="fCategory">Category</label>
+            <select id="fCategory" name="category">
+              <option value="milestone">Milestone</option>
+              <option value="work">Work</option>
+              <option value="education">Education</option>
+              <option value="travel">Travel</option>
+              <option value="personal" selected>Personal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fNote">Note (optional)</label>
+            <textarea id="fNote" name="note" placeholder="A line or two about it"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">Add stop</button>
+            <button type="button" class="btn" id="cancelEditBtn" hidden>Cancel</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <h2 class="section">Data</h2>
+      <div class="toolbar">
+        <button class="btn" id="copyLinkBtn" type="button">Copy share link</button>
+        <button class="btn" id="exportJsonBtn" type="button">Export JSON</button>
+        <button class="btn" id="importJsonBtn" type="button">Import JSON</button>
+        <input type="file" id="importFileInput" accept="application/json,.json" class="sr-only">
+        <button class="btn" id="exportSvgBtn" type="button">Export SVG</button>
+        <button class="btn" id="exportPngBtn" type="button">Export PNG</button>
+        <button class="btn" id="loadSampleBtn" type="button">Load sample</button>
+        <button class="btn" id="clearAllBtn" type="button">Clear all</button>
+      </div>
+      <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
+
+      <h2 class="section">Stops (<span id="stopCount">0</span>)</h2>
+      <ul class="event-list" id="eventList"></ul>
+    </div>
+  </section>
+
+  <!-- ================= RIGHT: STAGE ================= -->
+  <section class="stage" aria-label="Life timeline">
+    <div class="stage-header">
+      <div class="readout" id="readout" aria-live="polite">Select a stop, or press ride the line.</div>
+    </div>
+
+    <div class="controls">
+      <button class="ride-btn" id="rideBtn" type="button" aria-label="Ride the line">
+        <span id="rideIcon">▶</span><span id="rideLabel">Ride the line</span>
+      </button>
+      <div class="ctrl-group">
+        <label for="scrubber">Position</label>
+        <input type="range" id="scrubber" min="0" max="1000" value="0" aria-label="Scrub timeline position">
+      </div>
+      <div class="ctrl-group">
+        <label for="speedSelect">Speed</label>
+        <select class="small" id="speedSelect">
+          <option value="slow">Slow</option>
+          <option value="normal" selected>Normal</option>
+          <option value="fast">Fast</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="zoomSlider">Zoom</label>
+        <input type="range" id="zoomSlider" min="16" max="180" value="55" aria-label="Zoom, pixels per year">
+      </div>
+    </div>
+
+    <div class="stage-scroll" id="stageScroll" tabindex="0" aria-label="Scrollable timeline, use arrow keys to jump between stops">
+      <svg id="timelineSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Life timeline rail"></svg>
+      <div class="empty-state" id="emptyState" hidden>
+        <div>No stops yet.</div>
+        <div>Add your first event on the left, or</div>
+        <button class="btn" id="emptyLoadSampleBtn" type="button">Load a sample line</button>
+      </div>
+    </div>
+
+    <div class="legend" aria-label="Category legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#FF5A47"></span>Milestone</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#35C4A8"></span>Work</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#FFC145"></span>Education</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#6E9BFF"></span>Travel</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#C77DFF"></span>Personal</span>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- constants ---------------- */
+  var CATEGORIES = {
+    milestone:{label:'Milestone', color:'#FF5A47'},
+    work:{label:'Work', color:'#35C4A8'},
+    education:{label:'Education', color:'#FFC145'},
+    travel:{label:'Travel', color:'#6E9BFF'},
+    personal:{label:'Personal', color:'#C77DFF'}
+  };
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var STORAGE_KEY = 'life-line:events:v1';
+  var PAD_LEFT = 50, PAD_RIGHT = 140, STAGE_HEIGHT = 460, RAIL_Y = 230;
+  var LANE_STEMS = [46, 84, 122];
+  var SPEED_MS = {
+    slow:{pan:900, hold:1700},
+    normal:{pan:600, hold:1150},
+    fast:{pan:320, hold:650}
+  };
+  var SAMPLE_EVENTS = [
+    {year:1994, month:null, title:'Born', category:'milestone', description:'The line begins.'},
+    {year:1999, month:8, title:'Started kindergarten', category:'education', description:''},
+    {year:2012, month:6, title:'Graduated high school', category:'education', description:'Walked the stage, mixed feelings.'},
+    {year:2012, month:8, title:'Started college', category:'education', description:'Moved into the dorms.'},
+    {year:2016, month:5, title:'Graduated college', category:'education', description:'Business degree in hand.'},
+    {year:2016, month:7, title:'First job, junior analyst', category:'work', description:'First real paycheck.'},
+    {year:2018, month:3, title:'Backpacked Southeast Asia', category:'travel', description:'Three months, one backpack.'},
+    {year:2019, month:9, title:'Promoted to senior analyst', category:'work', description:''},
+    {year:2020, month:2, title:'Moved to Chicago', category:'personal', description:'New city, new apartment.'},
+    {year:2021, month:11, title:'Met my partner', category:'personal', description:"At a mutual friend's birthday."},
+    {year:2023, month:6, title:'Switched careers to product design', category:'work', description:'Scary, but worth it.'},
+    {year:2025, month:4, title:'Bought a home', category:'milestone', description:'Finally, a place of our own.'}
+  ];
+
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- state ---------------- */
+  var state = {
+    events: [],
+    readOnly: false,
+    editingId: null,
+    pxPerYear: 55,
+    activeIndex: -1
+  };
+  var ride = {playing:false, idx:0, timer:null};
+  var renderMeta = {minDec:0, maxDec:0}; // cached from last renderSVG, used by zoom math
+  var scrubDragging = false;
+
+  /* ---------------- dom shortcuts ---------------- */
+  function $(sel){ return document.querySelector(sel); }
+  var els = {};
+  [
+    'shareBanner','makeMineBtn','eventForm','eventFieldset','fYear','fMonth','fTitle',
+    'fCategory','fNote','submitBtn','cancelEditBtn','copyLinkBtn','exportJsonBtn',
+    'importJsonBtn','importFileInput','exportSvgBtn','exportPngBtn','loadSampleBtn',
+    'clearAllBtn','statusMsg','stopCount','eventList','readout','rideBtn','rideIcon',
+    'rideLabel','scrubber','speedSelect','zoomSlider','stageScroll','timelineSvg',
+    'emptyState','emptyLoadSampleBtn'
+  ].forEach(function(id){ els[id] = document.getElementById(id); });
+
+  /* ---------------- utils ---------------- */
+  function uid(){
+    if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8);
+  }
+  function decDate(ev){
+    return ev.year + (ev.month ? (ev.month-1)/12 : 0);
+  }
+  function todayDec(){
+    var d = new Date();
+    return d.getFullYear() + d.getMonth()/12;
+  }
+  function formatDate(ev){
+    return ev.month ? (MONTHS[ev.month-1] + ' ' + ev.year) : String(ev.year);
+  }
+  function ageOf(ev, firstEv){
+    if(!firstEv) return null;
+    var a = Math.floor(decDate(ev) - decDate(firstEv));
+    return a < 0 ? null : a;
+  }
+  function sortedEvents(){
+    return state.events.slice().sort(function(a,b){ return decDate(a) - decDate(b); });
+  }
+  function normalizeEvent(raw){
+    var year = Number(raw.year);
+    if(!isFinite(year)) year = new Date().getFullYear();
+    var month = (raw.month === null || raw.month === undefined || raw.month === '') ? null : Number(raw.month);
+    if(month !== null && (!isFinite(month) || month < 1 || month > 12)) month = null;
+    var category = CATEGORIES[raw.category] ? raw.category : 'personal';
+    return {
+      id: (typeof raw.id === 'string' && raw.id) ? raw.id : uid(),
+      year: Math.round(year),
+      month: month,
+      title: String(raw.title || raw.description === undefined ? (raw.title || '') : raw.title || '').trim() || 'Untitled',
+      description: String(raw.description || raw.note || '').trim(),
+      category: category
+    };
+  }
+  function showStatus(msg){
+    els.statusMsg.textContent = msg;
+    window.clearTimeout(showStatus._t);
+    showStatus._t = window.setTimeout(function(){ els.statusMsg.textContent = ''; }, 4000);
+  }
+
+  /* ---------------- persistence ---------------- */
+  function saveEvents(){
+    if(state.readOnly) return;
+    try{
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.events));
+    }catch(e){ /* storage unavailable, silently ignore */ }
+  }
+  function loadEvents(){
+    try{
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if(!raw) return [];
+      var parsed = JSON.parse(raw);
+      if(!Array.isArray(parsed)) return [];
+      return parsed.map(normalizeEvent);
+    }catch(e){ return []; }
+  }
+
+  /* ---------------- share link ---------------- */
+  function encodeShare(events){
+    var json = JSON.stringify(events.map(function(e){
+      return {y:e.year, m:e.month, t:e.title, d:e.description, c:e.category};
+    }));
+    var b64 = btoa(unescape(encodeURIComponent(json)));
+    return b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function decodeShare(str){
+    var b64 = str.replace(/-/g,'+').replace(/_/g,'/');
+    while(b64.length % 4) b64 += '=';
+    var json = decodeURIComponent(escape(atob(b64)));
+    var arr = JSON.parse(json);
+    if(!Array.isArray(arr)) throw new Error('bad payload');
+    return arr.map(function(e){
+      return normalizeEvent({year:e.y, month:e.m, title:e.t, description:e.d, category:e.c});
+    });
+  }
+  function copyShareLink(){
+    var data = encodeShare(sortedEvents());
+    var url = location.origin + location.pathname + '#d=' + data;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){
+        showStatus('Share link copied to clipboard.');
+      }).catch(function(){
+        window.prompt('Copy this link:', url);
+      });
+    } else {
+      window.prompt('Copy this link:', url);
+    }
+  }
+
+  /* ---------------- form / list ---------------- */
+  function resetForm(){
+    els.eventForm.reset();
+    els.fCategory.value = 'personal';
+    state.editingId = null;
+    els.submitBtn.textContent = 'Add stop';
+    els.cancelEditBtn.hidden = true;
+  }
+  function loadIntoForm(ev){
+    if(state.readOnly) return;
+    els.fYear.value = ev.year;
+    els.fMonth.value = ev.month === null ? '' : String(ev.month);
+    els.fTitle.value = ev.title;
+    els.fCategory.value = ev.category;
+    els.fNote.value = ev.description;
+    state.editingId = ev.id;
+    els.submitBtn.textContent = 'Update stop';
+    els.cancelEditBtn.hidden = false;
+    els.fYear.focus();
+  }
+  function handleFormSubmit(e){
+    e.preventDefault();
+    if(state.readOnly) return;
+    var year = parseInt(els.fYear.value, 10);
+    var title = els.fTitle.value.trim();
+    if(!isFinite(year) || !title){
+      showStatus('Year and title are required.');
+      return;
+    }
+    var monthVal = els.fMonth.value;
+    var ev = normalizeEvent({
+      id: state.editingId || undefined,
+      year: year,
+      month: monthVal === '' ? null : parseInt(monthVal, 10),
+      title: title,
+      description: els.fNote.value.trim(),
+      category: els.fCategory.value
+    });
+    if(state.editingId){
+      var idx = state.events.findIndex(function(x){ return x.id === state.editingId; });
+      if(idx > -1) state.events[idx] = ev;
+    } else {
+      state.events.push(ev);
+    }
+    saveEvents();
+    resetForm();
+    renderAll();
+  }
+  function deleteEvent(id){
+    state.events = state.events.filter(function(e){ return e.id !== id; });
+    if(state.editingId === id) resetForm();
+    saveEvents();
+    renderAll();
+  }
+  function renderList(){
+    var list = els.eventList;
+    list.innerHTML = '';
+    var evs = sortedEvents();
+    els.stopCount.textContent = String(evs.length);
+    if(evs.length === 0){
+      var empty = document.createElement('li');
+      empty.className = 'empty-list';
+      empty.textContent = 'No stops yet — add one above or load the sample.';
+      list.appendChild(empty);
+      return;
+    }
+    evs.forEach(function(ev){
+      var li = document.createElement('li');
+      li.className = 'event-row' + (ev.id === state.editingId ? ' editing' : '');
+      if(!state.readOnly){
+        li.setAttribute('role','button');
+        li.setAttribute('tabindex','0');
+        li.setAttribute('aria-label', 'Edit ' + ev.title + ', ' + formatDate(ev));
+        li.addEventListener('click', function(){ loadIntoForm(ev); });
+        li.addEventListener('keydown', function(ke){
+          if(ke.key === 'Enter' || ke.key === ' '){
+            ke.preventDefault();
+            loadIntoForm(ev);
+          }
+        });
+      }
+      var dot = document.createElement('span');
+      dot.className = 'dot-cat';
+      dot.style.background = CATEGORIES[ev.category].color;
+      var meta = document.createElement('span');
+      meta.className = 'event-meta';
+      meta.textContent = formatDate(ev);
+      var title = document.createElement('span');
+      title.className = 'event-title';
+      title.textContent = ev.title;
+      li.appendChild(dot);
+      li.appendChild(meta);
+      li.appendChild(title);
+      if(!state.readOnly){
+        var del = document.createElement('button');
+        del.className = 'row-del';
+        del.type = 'button';
+        del.setAttribute('aria-label', 'Delete ' + ev.title);
+        del.textContent = '×';
+        del.addEventListener('click', function(ce){
+          ce.stopPropagation();
+          deleteEvent(ev.id);
+        });
+        del.addEventListener('keydown', function(ke){ ke.stopPropagation(); });
+        li.appendChild(del);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  /* ---------------- SVG rendering ---------------- */
+  var measureCanvas = document.createElement('canvas');
+  var measureCtx = measureCanvas.getContext('2d');
+  function wrapText(text, font, maxWidth, maxLines){
+    if(!text) return [];
+    measureCtx.font = font;
+    var words = text.split(/\s+/).filter(Boolean);
+    var lines = [];
+    var cur = '';
+    var i = 0;
+    while(i < words.length){
+      var w = words[i];
+      var test = cur ? cur + ' ' + w : w;
+      if(measureCtx.measureText(test).width <= maxWidth || !cur){
+        cur = test;
+        i++;
+      } else {
+        lines.push(cur);
+        cur = '';
+        if(lines.length === maxLines) break;
+      }
+    }
+    if(lines.length < maxLines && cur){
+      lines.push(cur);
+      i = words.length;
+    }
+    var truncated = i < words.length;
+    if(truncated && lines.length){
+      var last = lines[lines.length-1];
+      while(measureCtx.measureText(last + '…').width > maxWidth && last.length > 1){
+        last = last.slice(0, -1);
+      }
+      lines[lines.length-1] = last + '…';
+    }
+    return lines;
+  }
+  function svgEl(name, attrs){
+    var el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    if(attrs){
+      for(var k in attrs){ el.setAttribute(k, attrs[k]); }
+    }
+    return el;
+  }
+  function svgText(x, y, text, cls){
+    var t = svgEl('text', {x:x, y:y, 'text-anchor':'middle', 'class':cls});
+    t.textContent = text;
+    return t;
+  }
+
+  function renderSVG(){
+    var svg = els.timelineSvg;
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var evs = sortedEvents();
+
+    if(evs.length === 0){
+      var w = els.stageScroll.clientWidth || 600;
+      svg.setAttribute('width', w);
+      svg.setAttribute('height', STAGE_HEIGHT);
+      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + STAGE_HEIGHT);
+      els.emptyState.hidden = false;
+      els.rideBtn.disabled = true;
+      renderMeta.minDec = 0; renderMeta.maxDec = 0;
+      updateReadoutDefault();
+      return;
+    }
+    els.emptyState.hidden = true;
+    els.rideBtn.disabled = false;
+
+    var first = evs[0];
+    var firstDec = decDate(first);
+    var lastDec = decDate(evs[evs.length-1]);
+    var tDec = todayDec();
+    var maxDec = Math.max(lastDec, tDec);
+    var minDec = firstDec;
+    var span = Math.max(maxDec - minDec, 0.5);
+    var width = Math.max(PAD_LEFT + span * state.pxPerYear + PAD_RIGHT, els.stageScroll.clientWidth || 0);
+    var height = STAGE_HEIGHT;
+
+    renderMeta.minDec = minDec;
+    renderMeta.maxDec = maxDec;
+
+    svg.setAttribute('width', width);
+    svg.setAttribute('height', height);
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+
+    function xOf(dec){ return PAD_LEFT + (dec - minDec) * state.pxPerYear; }
+
+    // year ticks
+    var minYear = Math.floor(minDec);
+    var maxYear = Math.ceil(maxDec);
+    var step = state.pxPerYear < 26 ? 5 : 1;
+    var tickY = height - 26;
+    var startTick = Math.ceil(minYear / step) * step;
+    for(var y = startTick; y <= maxYear; y += step){
+      var tx = xOf(y);
+      var tick = svgEl('line', {x1:tx, y1:tickY, x2:tx, y2:tickY+7, stroke:'#39434F', 'stroke-width':1});
+      svg.appendChild(tick);
+      var lbl = svgText(tx, tickY + 20, String(y), 'lbl-date');
+      lbl.setAttribute('fill', '#8A97A6');
+      lbl.setAttribute('font-size', '10.5');
+      svg.appendChild(lbl);
+    }
+
+    // colored rail segments between stops
+    for(var i = 1; i < evs.length; i++){
+      var x1 = xOf(decDate(evs[i-1]));
+      var x2 = xOf(decDate(evs[i]));
+      var color = CATEGORIES[evs[i].category].color;
+      var seg = svgEl('line', {x1:x1, y1:RAIL_Y, x2:x2, y2:RAIL_Y, stroke:color, 'stroke-width':5, 'stroke-linecap':'round'});
+      svg.appendChild(seg);
+    }
+
+    // dashed "still going" extension to today
+    var lastX = xOf(lastDec);
+    var todayX = xOf(tDec);
+    if(tDec > lastDec + 1e-6){
+      var dashed = svgEl('line', {
+        x1:lastX, y1:RAIL_Y, x2:todayX, y2:RAIL_Y,
+        stroke:'#39434F', 'stroke-width':4, 'stroke-linecap':'round', 'stroke-dasharray':'2 8'
+      });
+      svg.appendChild(dashed);
+    }
+
+    // stations
+    evs.forEach(function(ev, idx){
+      var x = xOf(decDate(ev));
+      var side = idx % 2 === 0 ? -1 : 1;
+      var lane = Math.floor(idx / 2) % LANE_STEMS.length;
+      var stemLen = LANE_STEMS[lane];
+      var stemEndY = RAIL_Y + side * stemLen;
+      var color = CATEGORIES[ev.category].color;
+      var age = ageOf(ev, first);
+
+      var g = svgEl('g', {'class':'station', 'data-index':idx});
+
+      var stem = svgEl('line', {x1:x, y1:RAIL_Y, x2:x, y2:stemEndY, stroke:'#39434F', 'stroke-width':1.5});
+      g.appendChild(stem);
+
+      var hitwrap = svgEl('g', {'class':'hitwrap'});
+      if(idx === 0){
+        hitwrap.appendChild(svgEl('circle', {cx:x, cy:RAIL_Y, r:11, fill:'none', stroke:color, 'stroke-width':2}));
+      }
+      if(idx === evs.length - 1){
+        hitwrap.appendChild(svgEl('circle', {cx:x, cy:RAIL_Y, r:9, fill:color}));
+      }
+      hitwrap.appendChild(svgEl('circle', {cx:x, cy:RAIL_Y, r:6.5, fill:'#0C0F14', stroke:color, 'stroke-width':2.5}));
+      hitwrap.appendChild(svgEl('circle', {cx:x, cy:RAIL_Y, r:2.5, fill:color}));
+      g.appendChild(hitwrap);
+
+      var endDot = svgEl('circle', {cx:x, cy:stemEndY, r:3, fill:color});
+      g.appendChild(endDot);
+
+      var dateStr = formatDate(ev) + (age !== null ? ' · AGE ' + age : '');
+      var titleLines = wrapText(ev.title, '700 13px "Public Sans",sans-serif', 150, 1);
+      var noteLines = ev.description ? wrapText(ev.description, '400 11px "Public Sans",sans-serif', 150, 2) : [];
+      var lines = [{text:dateStr, cls:'lbl-date', size:10, fill:'#8A97A6'}];
+      titleLines.forEach(function(t){ lines.push({text:t, cls:'lbl-title', size:13, fill:'#E8ECF1', weight:700}); });
+      noteLines.forEach(function(t){ lines.push({text:t, cls:'lbl-note', size:11, fill:'#8A97A6'}); });
+      var lineHeight = 15;
+      var gap = 14;
+      var startY = side === 1 ? (stemEndY + gap + 4) : (stemEndY - gap - (lines.length-1)*lineHeight);
+      lines.forEach(function(ln, li){
+        var t = svgText(x, startY + li*lineHeight, ln.text, ln.cls);
+        t.setAttribute('fill', ln.fill);
+        t.setAttribute('font-size', ln.size);
+        if(ln.weight) t.setAttribute('font-weight', ln.weight);
+        g.appendChild(t);
+      });
+
+      svg.appendChild(g);
+    });
+
+    // today marker
+    var tSide = evs.length % 2 === 0 ? -1 : 1;
+    var tStemEnd = RAIL_Y + tSide * 40;
+    var tg = svgEl('g', {'class':'today-marker'});
+    tg.appendChild(svgEl('line', {x1:todayX, y1:RAIL_Y, x2:todayX, y2:tStemEnd, stroke:'#39434F', 'stroke-width':1.5}));
+    tg.appendChild(svgEl('circle', {cx:todayX, cy:RAIL_Y, r:5, fill:'none', stroke:'#E8ECF1', 'stroke-width':2, 'class':'today-pulse'}));
+    tg.appendChild(svgEl('circle', {cx:todayX, cy:RAIL_Y, r:4, fill:'#E8ECF1'}));
+    var todayAge = ageOf({year:Math.floor(tDec), month:null}, first);
+    var todayLbl = svgText(todayX, tSide === 1 ? tStemEnd + 16 : tStemEnd - 6,
+      'TODAY · AGE ' + (todayAge !== null ? todayAge : 0), 'lbl-date');
+    todayLbl.setAttribute('fill', '#E8ECF1');
+    todayLbl.setAttribute('font-size', '10.5');
+    todayLbl.setAttribute('font-weight', '600');
+    tg.appendChild(todayLbl);
+    svg.appendChild(tg);
+
+    applyActiveHighlight();
+  }
+
+  function applyActiveHighlight(){
+    var groups = els.timelineSvg.querySelectorAll('.station');
+    groups.forEach(function(g){
+      var idx = parseInt(g.getAttribute('data-index'), 10);
+      g.classList.toggle('active', idx === state.activeIndex);
+    });
+  }
+
+  function updateReadoutDefault(){
+    els.readout.textContent = 'Select a stop, or press ride the line.';
+  }
+
+  function updateReadout(idx){
+    var evs = sortedEvents();
+    var ev = evs[idx];
+    if(!ev){ updateReadoutDefault(); return; }
+    var age = ageOf(ev, evs[0]);
+    var txt = formatDate(ev) + (age !== null ? ' · Age ' + age : '') + ' — ' + ev.title;
+    if(ev.description) txt += ': ' + ev.description;
+    els.readout.textContent = txt;
+  }
+
+  /* ---------------- focus / camera ---------------- */
+  function xOfIndex(idx){
+    var evs = sortedEvents();
+    var ev = evs[idx];
+    if(!ev) return 0;
+    return PAD_LEFT + (decDate(ev) - renderMeta.minDec) * state.pxPerYear;
+  }
+  function focusStop(idx, opts){
+    var evs = sortedEvents();
+    if(idx < 0 || idx >= evs.length) return;
+    state.activeIndex = idx;
+    applyActiveHighlight();
+    updateReadout(idx);
+    var x = xOfIndex(idx);
+    var target = Math.max(0, x - els.stageScroll.clientWidth / 2);
+    var animate = opts && opts.animate && !reducedMotion;
+    if(animate){
+      els.stageScroll.scrollTo({left:target, behavior:'smooth'});
+    } else {
+      els.stageScroll.scrollLeft = target;
+    }
+  }
+
+  /* ---------------- ride the line ---------------- */
+  function setPlayingUI(playing){
+    els.rideBtn.classList.toggle('playing', playing);
+    els.rideIcon.textContent = playing ? '■' : '▶';
+    els.rideLabel.textContent = playing ? 'Stop' : 'Ride the line';
+  }
+  function startRide(){
+    var evs = sortedEvents();
+    if(evs.length === 0) return;
+    ride.playing = true;
+    ride.idx = 0;
+    setPlayingUI(true);
+    rideStep();
+  }
+  function stopRide(){
+    ride.playing = false;
+    window.clearTimeout(ride.timer);
+    setPlayingUI(false);
+  }
+  function rideStep(){
+    if(!ride.playing) return;
+    var evs = sortedEvents();
+    if(ride.idx >= evs.length){ stopRide(); return; }
+    focusStop(ride.idx, {animate:true});
+    updateScrubberFromScroll();
+    var speed = SPEED_MS[els.speedSelect.value] || SPEED_MS.normal;
+    var wait = reducedMotion ? speed.hold : (speed.hold + speed.pan);
+    ride.timer = window.setTimeout(function(){
+      ride.idx++;
+      rideStep();
+    }, wait);
+  }
+
+  /* ---------------- scrubber / scroll sync ---------------- */
+  function updateScrubberFromScroll(){
+    if(scrubDragging) return;
+    var max = els.timelineSvg.width.baseVal.value - els.stageScroll.clientWidth;
+    var val = max > 0 ? Math.round((els.stageScroll.scrollLeft / max) * 1000) : 0;
+    els.scrubber.value = Math.max(0, Math.min(1000, val));
+  }
+  function nearestIndexToViewportCenter(){
+    var evs = sortedEvents();
+    if(evs.length === 0) return -1;
+    var center = els.stageScroll.scrollLeft + els.stageScroll.clientWidth/2;
+    var best = 0, bestDist = Infinity;
+    evs.forEach(function(ev, idx){
+      var x = xOfIndex(idx);
+      var dist = Math.abs(x - center);
+      if(dist < bestDist){ bestDist = dist; best = idx; }
+    });
+    return best;
+  }
+
+  var scrollRaf = null;
+  function onStageScroll(){
+    updateScrubberFromScroll();
+    if(scrollRaf) return;
+    scrollRaf = window.requestAnimationFrame(function(){
+      scrollRaf = null;
+      if(!ride.playing){
+        var idx = nearestIndexToViewportCenter();
+        if(idx !== state.activeIndex && idx > -1){
+          state.activeIndex = idx;
+          applyActiveHighlight();
+          updateReadout(idx);
+        }
+      }
+    });
+  }
+
+  /* ---------------- zoom ---------------- */
+  function onZoomChange(newPx){
+    var scrollWrap = els.stageScroll;
+    var oldMin = renderMeta.minDec;
+    var oldCenterDec = oldMin + (scrollWrap.scrollLeft + scrollWrap.clientWidth/2 - PAD_LEFT) / state.pxPerYear;
+    state.pxPerYear = newPx;
+    renderSVG();
+    var newX = PAD_LEFT + (oldCenterDec - renderMeta.minDec) * state.pxPerYear;
+    scrollWrap.scrollLeft = Math.max(0, newX - scrollWrap.clientWidth/2);
+    updateScrubberFromScroll();
+  }
+
+  /* ---------------- export / import ---------------- */
+  function exportJSON(){
+    var data = JSON.stringify(sortedEvents(), null, 2);
+    downloadBlob(new Blob([data], {type:'application/json'}), 'life-line.json');
+    showStatus('Exported JSON.');
+  }
+  function importJSON(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var parsed = JSON.parse(String(reader.result));
+        if(!Array.isArray(parsed)) throw new Error('not an array');
+        var normalized = parsed.map(normalizeEvent);
+        if(normalized.length === 0){
+          showStatus('No valid events found in that file.');
+          return;
+        }
+        state.events = normalized;
+        resetForm();
+        saveEvents();
+        renderAll();
+        showStatus('Imported ' + normalized.length + ' events.');
+      }catch(e){
+        showStatus('Could not read that file as a Life Line JSON array.');
+      }
+    };
+    reader.readAsText(file);
+  }
+  function downloadBlob(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+  function buildExportSvgString(){
+    var svg = els.timelineSvg;
+    var clone = svg.cloneNode(true);
+    var w = svg.width.baseVal.value;
+    var h = svg.height.baseVal.value;
+    var bg = svgEl('rect', {x:0, y:0, width:w, height:h, fill:'#0C0F14'});
+    clone.insertBefore(bg, clone.firstChild);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    return new XMLSerializer().serializeToString(clone);
+  }
+  function exportSVG(){
+    if(sortedEvents().length === 0){ showStatus('Nothing to export yet.'); return; }
+    var str = buildExportSvgString();
+    downloadBlob(new Blob([str], {type:'image/svg+xml'}), 'life-line.svg');
+    showStatus('Exported SVG.');
+  }
+  function exportPNG(){
+    if(sortedEvents().length === 0){ showStatus('Nothing to export yet.'); return; }
+    var svg = els.timelineSvg;
+    var w = svg.width.baseVal.value;
+    var h = svg.height.baseVal.value;
+    var svgStr = buildExportSvgString();
+    var svgBlob = new Blob([svgStr], {type:'image/svg+xml;charset=utf-8'});
+    var url = URL.createObjectURL(svgBlob);
+    var img = new Image();
+    img.onload = function(){
+      var scale = 2;
+      var canvas = document.createElement('canvas');
+      canvas.width = w * scale;
+      canvas.height = h * scale;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0C0F14';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function(blob){
+        if(blob) downloadBlob(blob, 'life-line.png');
+        showStatus('Exported PNG.');
+      }, 'image/png');
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      showStatus('PNG export failed.');
+    };
+    img.src = url;
+  }
+
+  /* ---------------- load sample / clear ---------------- */
+  function loadSample(){
+    if(state.readOnly) return;
+    state.events = SAMPLE_EVENTS.map(normalizeEvent);
+    resetForm();
+    saveEvents();
+    renderAll();
+    showStatus('Sample life loaded.');
+  }
+  function clearAll(){
+    if(state.readOnly) return;
+    if(!window.confirm('Clear every stop on this line? This cannot be undone.')) return;
+    state.events = [];
+    resetForm();
+    saveEvents();
+    renderAll();
+    showStatus('Cleared.');
+  }
+
+  /* ---------------- read-only / share adoption ---------------- */
+  function applyReadOnlyUI(){
+    els.shareBanner.hidden = !state.readOnly;
+    els.eventFieldset.disabled = state.readOnly;
+    els.loadSampleBtn.disabled = state.readOnly;
+    els.clearAllBtn.disabled = state.readOnly;
+    els.importJsonBtn.disabled = state.readOnly;
+  }
+  function makeItMine(){
+    state.readOnly = false;
+    state.events = state.events.map(function(e){ return Object.assign({}, e, {id: uid()}); });
+    history.replaceState(null, '', location.pathname + location.search);
+    applyReadOnlyUI();
+    saveEvents();
+    renderAll();
+    showStatus('This line is now yours.');
+  }
+
+  /* ---------------- keyboard ---------------- */
+  function isTypingTarget(el){
+    var tag = el && el.tagName ? el.tagName.toLowerCase() : '';
+    return tag === 'input' || tag === 'textarea' || tag === 'select';
+  }
+  function onKeydown(e){
+    if(isTypingTarget(document.activeElement)) return;
+    if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+      var evs = sortedEvents();
+      if(evs.length === 0) return;
+      stopRide();
+      var next = state.activeIndex;
+      if(next < 0) next = 0;
+      else next = e.key === 'ArrowRight' ? Math.min(evs.length-1, next+1) : Math.max(0, next-1);
+      focusStop(next, {animate:true});
+      e.preventDefault();
+    }
+  }
+
+  /* ---------------- render orchestration ---------------- */
+  function renderAll(){
+    renderList();
+    renderSVG();
+    updateScrubberFromScroll();
+  }
+
+  /* ---------------- init ---------------- */
+  function init(){
+    var hash = location.hash;
+    if(hash && hash.indexOf('#d=') === 0){
+      try{
+        var decoded = decodeShare(hash.slice(3));
+        state.events = decoded;
+        state.readOnly = true;
+      }catch(e){
+        showStatus('That share link looks invalid.');
+        state.events = loadEvents();
+      }
+    } else {
+      state.events = loadEvents();
+    }
+    applyReadOnlyUI();
+
+    els.eventForm.addEventListener('submit', handleFormSubmit);
+    els.cancelEditBtn.addEventListener('click', resetForm);
+    els.makeMineBtn.addEventListener('click', makeItMine);
+
+    els.copyLinkBtn.addEventListener('click', copyShareLink);
+    els.exportJsonBtn.addEventListener('click', exportJSON);
+    els.importJsonBtn.addEventListener('click', function(){ els.importFileInput.click(); });
+    els.importFileInput.addEventListener('change', function(){
+      var f = els.importFileInput.files && els.importFileInput.files[0];
+      if(f) importJSON(f);
+      els.importFileInput.value = '';
+    });
+    els.exportSvgBtn.addEventListener('click', exportSVG);
+    els.exportPngBtn.addEventListener('click', exportPNG);
+    els.loadSampleBtn.addEventListener('click', loadSample);
+    els.emptyLoadSampleBtn.addEventListener('click', loadSample);
+    els.clearAllBtn.addEventListener('click', clearAll);
+
+    els.rideBtn.addEventListener('click', function(){
+      if(ride.playing) stopRide(); else startRide();
+    });
+    els.scrubber.addEventListener('mousedown', function(){ scrubDragging = true; });
+    els.scrubber.addEventListener('touchstart', function(){ scrubDragging = true; });
+    window.addEventListener('mouseup', function(){ scrubDragging = false; });
+    window.addEventListener('touchend', function(){ scrubDragging = false; });
+    els.scrubber.addEventListener('input', function(){
+      stopRide();
+      var max = els.timelineSvg.width.baseVal.value - els.stageScroll.clientWidth;
+      els.stageScroll.scrollLeft = max > 0 ? (els.scrubber.value/1000) * max : 0;
+    });
+    els.zoomSlider.addEventListener('input', function(){
+      onZoomChange(parseInt(els.zoomSlider.value, 10));
+    });
+    els.stageScroll.addEventListener('scroll', onStageScroll, {passive:true});
+    document.addEventListener('keydown', onKeydown);
+    window.addEventListener('resize', function(){
+      if(sortedEvents().length === 0) renderSVG();
+    });
+
+    renderAll();
+
+    var params = new URLSearchParams(location.search);
+    if(params.get('ride') === '1'){
+      window.setTimeout(startRide, 400);
+    }
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

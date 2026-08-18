@@ -1,0 +1,14 @@
+[
+  { "year": 1994, "month": null, "title": "Born", "category": "milestone", "description": "The line begins." },
+  { "year": 1999, "month": 8, "title": "Started kindergarten", "category": "education", "description": "" },
+  { "year": 2012, "month": 6, "title": "Graduated high school", "category": "education", "description": "Walked the stage, mixed feelings." },
+  { "year": 2012, "month": 8, "title": "Started college", "category": "education", "description": "Moved into the dorms." },
+  { "year": 2016, "month": 5, "title": "Graduated college", "category": "education", "description": "Business degree in hand." },
+  { "year": 2016, "month": 7, "title": "First job, junior analyst", "category": "work", "description": "First real paycheck." },
+  { "year": 2018, "month": 3, "title": "Backpacked Southeast Asia", "category": "travel", "description": "Three months, one backpack." },
+  { "year": 2019, "month": 9, "title": "Promoted to senior analyst", "category": "work", "description": "" },
+  { "year": 2020, "month": 2, "title": "Moved to Chicago", "category": "personal", "description": "New city, new apartment." },
+  { "year": 2021, "month": 11, "title": "Met my partner", "category": "personal", "description": "At a mutual friend's birthday." },
+  { "year": 2023, "month": 6, "title": "Switched careers to product design", "category": "work", "description": "Scary, but worth it." },
+  { "year": 2025, "month": 4, "title": "Bought a home", "category": "milestone", "description": "Finally, a place of our own." }
+]
