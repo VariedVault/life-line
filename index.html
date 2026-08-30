@@ -1156,6 +1156,18 @@
     var h = svg.height.baseVal.value;
     var bg = svgEl('rect', {x:0, y:0, width:w, height:h, fill:'#0b0b0c'});
     clone.insertBefore(bg, clone.firstChild);
+    // The label hover-state (opacity) and fonts live in the page stylesheet, which a standalone
+    // SVG doesn't carry. Without them every station would draw its collapsed date AND its full
+    // detail line on top of each other. Inline the essentials so the export shows the full
+    // detail exactly once (as if hovered), in the right fonts.
+    var style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    style.textContent =
+      ".lbl-date{font-family:'IBM Plex Mono',ui-monospace,monospace;}" +
+      ".lbl-title{font-family:'Public Sans',system-ui,sans-serif;}" +
+      ".lbl-note{font-family:'Public Sans',system-ui,sans-serif;}" +
+      ".lbl-collapse{opacity:0;}" +
+      ".lbl-detail{opacity:1;}";
+    clone.insertBefore(style, clone.firstChild);
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     return new XMLSerializer().serializeToString(clone);
   }
