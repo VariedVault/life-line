@@ -5,23 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Life Line — your life as a transit map</title>
 <meta name="description" content="Turn your life events into a subway-map timeline. No account, no backend — everything stays in your browser.">
+<meta name="theme-color" content="#0b0b0c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0C0F14;
-    --panel:#141A22;
-    --panel-2:#182030;
-    --rail:#39434F;
-    --text:#E8ECF1;
-    --muted:#8A97A6;
-    --milestone:#FF5A47;
-    --work:#35C4A8;
-    --education:#FFC145;
-    --travel:#6E9BFF;
-    --personal:#C77DFF;
-    --focus:#6E9BFF;
+    --bg:#0b0b0c;
+    --panel:#141414;
+    --panel-2:#141414;
+    --rail:#2a2a2a;
+    --text:#ededea;
+    --muted:#83837e;
+    --accent:#c6ff3a;
+    --milestone:#c6ff3a;
+    --work:#ededea;
+    --education:#b3b3ad;
+    --travel:#83837e;
+    --personal:#5c5c58;
+    --focus:#c6ff3a;
     --font-display:'Archivo',system-ui,sans-serif;
   }
   *{box-sizing:border-box;}
@@ -66,7 +68,7 @@
 
   .banner{
     background:var(--panel-2);
-    border:1px solid var(--travel);
+    border:1px solid var(--accent);
     border-radius:8px;
     padding:10px 12px;
     font-size:12.5px;
@@ -76,11 +78,11 @@
     gap:8px;
   }
   .banner[hidden]{display:none;}
-  .banner strong{color:var(--travel);}
+  .banner strong{color:var(--accent);}
   .banner button{
     align-self:flex-start;
-    background:var(--travel);
-    color:#0C0F14;
+    background:var(--accent);
+    color:#0b0b0c;
     border:none;
     border-radius:6px;
     padding:6px 10px;
@@ -106,7 +108,7 @@
   }
   .field input, .field select, .field textarea{
     width:100%;
-    background:#0F141C;
+    background:#0b0b0c;
     border:1px solid var(--rail);
     border-radius:6px;
     padding:8px 9px;
@@ -120,18 +122,18 @@
   .form-actions{display:flex;gap:8px;margin-top:14px;}
   .btn{
     border:1px solid var(--rail);
-    background:#0F141C;
+    background:#0b0b0c;
     color:var(--text);
     border-radius:6px;
     padding:8px 12px;
     font-size:12.5px;
     font-weight:600;
   }
-  .btn:hover{border-color:var(--travel);}
+  .btn:hover{border-color:var(--accent);}
   .btn-primary{
-    background:var(--travel);
-    border-color:var(--travel);
-    color:#0C0F14;
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#0b0b0c;
     flex:1;
   }
   .btn-primary:hover{filter:brightness(1.08);}
@@ -158,21 +160,21 @@
 
   .credit{margin:26px 0 0;font-size:11.5px;color:var(--muted);}
   .credit a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;}
-  .credit a:hover, .credit a:focus-visible{color:var(--travel);}
+  .credit a:hover, .credit a:focus-visible{color:var(--accent);}
 
   .event-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
   .event-row{
     display:flex;
     align-items:center;
     gap:8px;
-    background:#0F141C;
+    background:#0b0b0c;
     border:1px solid var(--rail);
     border-radius:7px;
     padding:8px 9px;
   }
   .event-row[role="button"]{cursor:pointer;}
-  .event-row[role="button"]:hover{border-color:var(--travel);}
-  .event-row.editing{border-color:var(--travel);background:#101a28;}
+  .event-row[role="button"]:hover{border-color:var(--accent);}
+  .event-row.editing{border-color:var(--accent);background:#1a1a1a;}
   .dot-cat{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
   .event-meta{
     font-family:'IBM Plex Mono',monospace;
@@ -197,7 +199,7 @@
     border-radius:5px;
     flex-shrink:0;
   }
-  .row-del:hover{color:var(--milestone);background:rgba(255,90,71,.12);}
+  .row-del:hover{color:var(--milestone);background:rgba(198,255,58,.12);}
   .empty-list{color:var(--muted);font-size:12.5px;padding:8px 2px;}
 
   /* ---------- RIGHT PANE ---------- */
@@ -243,7 +245,7 @@
   .ride-btn{
     display:flex;align-items:center;gap:6px;
     background:var(--milestone);
-    color:#0C0F14;
+    color:#0b0b0c;
     border:none;
     border-radius:20px;
     padding:8px 16px;
@@ -252,9 +254,9 @@
   }
   .ride-btn:hover{filter:brightness(1.08);}
   .ride-btn.playing{background:var(--work);}
-  input[type="range"]{width:120px;accent-color:var(--travel);}
+  input[type="range"]{width:120px;accent-color:var(--accent);}
   select.small{
-    background:#0F141C;border:1px solid var(--rail);color:var(--text);
+    background:#0b0b0c;border:1px solid var(--rail);color:var(--text);
     border-radius:6px;padding:5px 7px;font-size:12px;
   }
 
@@ -455,11 +457,11 @@
     </div>
 
     <div class="legend" aria-label="Category legend">
-      <span class="legend-item"><span class="legend-dot" style="background:#FF5A47"></span>Milestone</span>
-      <span class="legend-item"><span class="legend-dot" style="background:#35C4A8"></span>Work</span>
-      <span class="legend-item"><span class="legend-dot" style="background:#FFC145"></span>Education</span>
-      <span class="legend-item"><span class="legend-dot" style="background:#6E9BFF"></span>Travel</span>
-      <span class="legend-item"><span class="legend-dot" style="background:#C77DFF"></span>Personal</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#c6ff3a"></span>Milestone</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#ededea"></span>Work</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#b3b3ad"></span>Education</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#83837e"></span>Travel</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#5c5c58"></span>Personal</span>
     </div>
   </section>
 
@@ -471,11 +473,11 @@
 
   /* ---------------- constants ---------------- */
   var CATEGORIES = {
-    milestone:{label:'Milestone', color:'#FF5A47'},
-    work:{label:'Work', color:'#35C4A8'},
-    education:{label:'Education', color:'#FFC145'},
-    travel:{label:'Travel', color:'#6E9BFF'},
-    personal:{label:'Personal', color:'#C77DFF'}
+    milestone:{label:'Milestone', color:'#c6ff3a'},
+    work:{label:'Work', color:'#ededea'},
+    education:{label:'Education', color:'#b3b3ad'},
+    travel:{label:'Travel', color:'#83837e'},
+    personal:{label:'Personal', color:'#5c5c58'}
   };
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var STORAGE_KEY = 'life-line:events:v1';
@@ -831,11 +833,11 @@
     var startTick = Math.ceil(minYear / step) * step;
     for(var y = startTick; y <= maxYear; y += step){
       var ty = yOf(y);
-      var grid = svgEl('line', {x1:0, y1:ty, x2:width, y2:ty, stroke:'#1C232C', 'stroke-width':1});
+      var grid = svgEl('line', {x1:0, y1:ty, x2:width, y2:ty, stroke:'#1a1a1a', 'stroke-width':1});
       svg.appendChild(grid);
       var lbl = svgText(8, ty - 5, String(y), 'lbl-date');
       lbl.setAttribute('text-anchor', 'start');
-      lbl.setAttribute('fill', '#8A97A6');
+      lbl.setAttribute('fill', '#83837e');
       lbl.setAttribute('font-size', '10.5');
       svg.appendChild(lbl);
     }
@@ -855,7 +857,7 @@
     if(tDec > lastDec + 1e-6){
       var dashed = svgEl('line', {
         x1:RAIL_X, y1:lastY, x2:RAIL_X, y2:todayY,
-        stroke:'#39434F', 'stroke-width':4, 'stroke-linecap':'round', 'stroke-dasharray':'2 8'
+        stroke:'#2a2a2a', 'stroke-width':4, 'stroke-linecap':'round', 'stroke-dasharray':'2 8'
       });
       svg.appendChild(dashed);
     }
@@ -872,7 +874,7 @@
 
       var g = svgEl('g', {'class':'station', 'data-index':idx});
 
-      var stem = svgEl('line', {x1:RAIL_X, y1:sy, x2:stemEndX, y2:sy, stroke:'#39434F', 'stroke-width':1.5});
+      var stem = svgEl('line', {x1:RAIL_X, y1:sy, x2:stemEndX, y2:sy, stroke:'#2a2a2a', 'stroke-width':1.5});
       g.appendChild(stem);
 
       var hitwrap = svgEl('g', {'class':'hitwrap'});
@@ -882,7 +884,7 @@
       if(idx === evs.length - 1){
         hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:9, fill:color}));
       }
-      hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:6.5, fill:'#0C0F14', stroke:color, 'stroke-width':2.5}));
+      hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:6.5, fill:'#0b0b0c', stroke:color, 'stroke-width':2.5}));
       hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:2.5, fill:color}));
       g.appendChild(hitwrap);
 
@@ -893,9 +895,9 @@
       var dateLines = wrapText(dateStr, '500 10px "IBM Plex Mono",monospace', maxLabelWidth, 1);
       var titleLines = wrapText(ev.title, '700 13px "Public Sans",sans-serif', maxLabelWidth, 1);
       var noteLines = ev.description ? wrapText(ev.description, '400 11px "Public Sans",sans-serif', maxLabelWidth, 2) : [];
-      var lines = [{text:dateLines[0] || dateStr, cls:'lbl-date', size:10, fill:'#8A97A6'}];
-      titleLines.forEach(function(t){ lines.push({text:t, cls:'lbl-title', size:13, fill:'#E8ECF1', weight:700}); });
-      noteLines.forEach(function(t){ lines.push({text:t, cls:'lbl-note', size:11, fill:'#8A97A6'}); });
+      var lines = [{text:dateLines[0] || dateStr, cls:'lbl-date', size:10, fill:'#83837e'}];
+      titleLines.forEach(function(t){ lines.push({text:t, cls:'lbl-title', size:13, fill:'#ededea', weight:700}); });
+      noteLines.forEach(function(t){ lines.push({text:t, cls:'lbl-note', size:11, fill:'#83837e'}); });
       var lineHeight = 15;
       var textX = stemEndX + side * 8;
       var anchor = side === 1 ? 'start' : 'end';
@@ -916,14 +918,14 @@
     var tSide = evs.length % 2 === 0 ? -1 : 1;
     var tStemEnd = RAIL_X + tSide * 46;
     var tg = svgEl('g', {'class':'today-marker'});
-    tg.appendChild(svgEl('line', {x1:RAIL_X, y1:todayY, x2:tStemEnd, y2:todayY, stroke:'#39434F', 'stroke-width':1.5}));
-    tg.appendChild(svgEl('circle', {cx:RAIL_X, cy:todayY, r:5, fill:'none', stroke:'#E8ECF1', 'stroke-width':2, 'class':'today-pulse'}));
-    tg.appendChild(svgEl('circle', {cx:RAIL_X, cy:todayY, r:4, fill:'#E8ECF1'}));
+    tg.appendChild(svgEl('line', {x1:RAIL_X, y1:todayY, x2:tStemEnd, y2:todayY, stroke:'#2a2a2a', 'stroke-width':1.5}));
+    tg.appendChild(svgEl('circle', {cx:RAIL_X, cy:todayY, r:5, fill:'none', stroke:'#c6ff3a', 'stroke-width':2, 'class':'today-pulse'}));
+    tg.appendChild(svgEl('circle', {cx:RAIL_X, cy:todayY, r:4, fill:'#c6ff3a'}));
     var todayAge = ageOf({year:Math.floor(tDec), month:null}, first);
     var todayLbl = svgText(tStemEnd + tSide*8, todayY + 4,
       'TODAY · AGE ' + (todayAge !== null ? todayAge : 0), 'lbl-date');
     todayLbl.setAttribute('text-anchor', tSide === 1 ? 'start' : 'end');
-    todayLbl.setAttribute('fill', '#E8ECF1');
+    todayLbl.setAttribute('fill', '#ededea');
     todayLbl.setAttribute('font-size', '10.5');
     todayLbl.setAttribute('font-weight', '600');
     tg.appendChild(todayLbl);
@@ -1102,7 +1104,7 @@
     var clone = svg.cloneNode(true);
     var w = svg.width.baseVal.value;
     var h = svg.height.baseVal.value;
-    var bg = svgEl('rect', {x:0, y:0, width:w, height:h, fill:'#0C0F14'});
+    var bg = svgEl('rect', {x:0, y:0, width:w, height:h, fill:'#0b0b0c'});
     clone.insertBefore(bg, clone.firstChild);
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     return new XMLSerializer().serializeToString(clone);
@@ -1128,7 +1130,7 @@
       canvas.width = w * scale;
       canvas.height = h * scale;
       var ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#0C0F14';
+      ctx.fillStyle = '#0b0b0c';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.scale(scale, scale);
       ctx.drawImage(img, 0, 0, w, h);
