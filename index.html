@@ -301,9 +301,10 @@
   .hitwrap{transform-box:fill-box;transform-origin:center;transition:transform .25s ease;}
   .station.active .hitwrap{transform:scale(1.55);}
 
-  /* progressive "ride" fill: passed checkpoints turn lime, revert to grey when the ride resets */
-  .station .hitwrap circle{transition:stroke .2s ease, fill .2s ease;}
-  .station.passed .hitwrap circle{stroke:#c6ff3a;}
+  /* progressive "ride" fill: passed checkpoints turn lime, revert to grey when the ride resets.
+     Reverting (base transition) is a slow, subtle fade; filling (.passed) snaps in quickly. */
+  .station .hitwrap circle{transition:stroke .6s ease, fill .6s ease;}
+  .station.passed .hitwrap circle{stroke:#c6ff3a;transition:stroke .18s ease, fill .18s ease;}
   .station.passed .hitwrap .dot-core,
   .station.passed .hitwrap .dot-fill{fill:#c6ff3a;}
 
@@ -836,7 +837,10 @@
     svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
 
     var RAIL_X = Math.round(width / 2);
-    var maxLabelWidth = Math.max(90, Math.min(180, RAIL_X - 70));
+    // one shared label width for every station (date, title, note + hover target all use it).
+    // Cap keeps the full "· AGE · place" detail line readable; RAIL_X-138 guards against the
+    // longest stem (122) pushing a label off the SVG edge.
+    var maxLabelWidth = Math.max(120, Math.min(250, RAIL_X - 138));
 
     function yOf(dec){ return PAD_TOP + (dec - minDec) * state.pxPerYear; }
 
