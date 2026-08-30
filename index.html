@@ -22,6 +22,7 @@
     --travel:#6E9BFF;
     --personal:#C77DFF;
     --focus:#6E9BFF;
+    --font-display:'Archivo',system-ui,sans-serif;
   }
   *{box-sizing:border-box;}
   html,body{height:100%;}
@@ -33,7 +34,7 @@
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
-  h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;margin:0;}
+  h1,h2,h3{font-family:var(--font-display);margin:0;}
   button, input, select, textarea{font-family:inherit;color:inherit;}
   button{cursor:pointer;}
   :focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
@@ -154,6 +155,10 @@
     color:var(--work);
     margin:4px 0 0;
   }
+
+  .credit{margin:26px 0 0;font-size:11.5px;color:var(--muted);}
+  .credit a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;}
+  .credit a:hover, .credit a:focus-visible{color:var(--travel);}
 
   .event-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
   .event-row{
@@ -407,6 +412,8 @@
 
       <h2 class="section">Stops (<span id="stopCount">0</span>)</h2>
       <ul class="event-list" id="eventList"></ul>
+
+      <p class="credit">Built by <a href="https://balajijayakumar.com" target="_blank" rel="noopener noreferrer">Balaji</a></p>
     </div>
   </section>
 
