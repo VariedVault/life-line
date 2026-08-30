@@ -301,6 +301,18 @@
   .hitwrap{transform-box:fill-box;transform-origin:center;transition:transform .25s ease;}
   .station.active .hitwrap{transform:scale(1.55);}
 
+  /* progressive "ride" fill: passed checkpoints turn lime, revert to grey when the ride resets */
+  .station .hitwrap circle{transition:stroke .2s ease, fill .2s ease;}
+  .station.passed .hitwrap circle{stroke:#c6ff3a;}
+  .station.passed .hitwrap .dot-core,
+  .station.passed .hitwrap .dot-fill{fill:#c6ff3a;}
+
+  /* collapsed station labels: date+title by default, age/place/note revealed on hover */
+  .lbl-collapse{opacity:1;transition:opacity .15s ease;}
+  .lbl-detail{opacity:0;transition:opacity .15s ease;}
+  .station:hover .lbl-collapse{opacity:0;}
+  .station:hover .lbl-detail{opacity:1;}
+
   .today-pulse{animation:pulse 1.8s ease-out infinite;}
   @keyframes pulse{
     0%{r:5;stroke-opacity:.9;}
@@ -311,6 +323,8 @@
   @media (prefers-reduced-motion: reduce){
     .today-pulse{animation:none;}
     .hitwrap{transition:none;}
+    .station .hitwrap circle{transition:none;}
+    .lbl-collapse,.lbl-detail{transition:none;}
   }
 
   @media (max-width:900px){
@@ -842,12 +856,11 @@
       svg.appendChild(lbl);
     }
 
-    // colored rail segments between stops
+    // rail segments between stops: uniform grey — category colour lives on the station dots only
     for(var i = 1; i < evs.length; i++){
       var y1 = yOf(decDate(evs[i-1]));
       var y2 = yOf(decDate(evs[i]));
-      var color = CATEGORIES[evs[i].category].color;
-      var seg = svgEl('line', {x1:RAIL_X, y1:y1, x2:RAIL_X, y2:y2, stroke:color, 'stroke-width':5, 'stroke-linecap':'round'});
+      var seg = svgEl('line', {x1:RAIL_X, y1:y1, x2:RAIL_X, y2:y2, stroke:'#2a2a2a', 'stroke-width':5, 'stroke-linecap':'round'});
       svg.appendChild(seg);
     }
 
@@ -882,34 +895,57 @@
         hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:11, fill:'none', stroke:color, 'stroke-width':2}));
       }
       if(idx === evs.length - 1){
-        hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:9, fill:color}));
+        hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:9, fill:color, 'class':'dot-fill'}));
       }
       hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:6.5, fill:'#0b0b0c', stroke:color, 'stroke-width':2.5}));
-      hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:2.5, fill:color}));
+      hitwrap.appendChild(svgEl('circle', {cx:RAIL_X, cy:sy, r:2.5, fill:color, 'class':'dot-core'}));
       g.appendChild(hitwrap);
 
       var endDot = svgEl('circle', {cx:stemEndX, cy:sy, r:3, fill:color});
       g.appendChild(endDot);
 
-      var dateStr = formatDate(ev) + (age !== null ? ' · AGE ' + age : '') + (ev.place ? ' · ' + ev.place : '');
-      var dateLines = wrapText(dateStr, '500 10px "IBM Plex Mono",monospace', maxLabelWidth, 1);
-      var titleLines = wrapText(ev.title, '700 13px "Public Sans",sans-serif', maxLabelWidth, 1);
-      var noteLines = ev.description ? wrapText(ev.description, '400 11px "Public Sans",sans-serif', maxLabelWidth, 2) : [];
-      var lines = [{text:dateLines[0] || dateStr, cls:'lbl-date', size:10, fill:'#83837e'}];
-      titleLines.forEach(function(t){ lines.push({text:t, cls:'lbl-title', size:13, fill:'#ededea', weight:700}); });
-      noteLines.forEach(function(t){ lines.push({text:t, cls:'lbl-note', size:11, fill:'#83837e'}); });
+      // Collapsed by default: full date + title. On hover the date grows to include
+      // "· AGE · place" and the description note appears below the title.
       var lineHeight = 15;
       var textX = stemEndX + side * 8;
       var anchor = side === 1 ? 'start' : 'end';
-      var startY = sy - ((lines.length - 1) * lineHeight) / 2 + 4;
-      lines.forEach(function(ln, li){
-        var t = svgText(textX, startY + li*lineHeight, ln.text, ln.cls);
+      var collapseDate = formatDate(ev);
+      var detailSuffix = (age !== null ? ' · AGE ' + age : '') + (ev.place ? ' · ' + ev.place : '');
+      var fullDate = wrapText(collapseDate + detailSuffix, '500 10px "IBM Plex Mono",monospace', maxLabelWidth, 1)[0] || (collapseDate + detailSuffix);
+      var titleLines = wrapText(ev.title, '700 13px "Public Sans",sans-serif', maxLabelWidth, 1);
+      var noteLines = ev.description ? wrapText(ev.description, '400 11px "Public Sans",sans-serif', maxLabelWidth, 2) : [];
+      var baseCount = 1 + titleLines.length; // date + title lines are always visible
+      var startY = sy - ((baseCount - 1) * lineHeight) / 2 + 4;
+
+      function addLbl(y, text, cls, size, fill, weight){
+        var t = svgText(textX, y, text, cls);
         t.setAttribute('text-anchor', anchor);
-        t.setAttribute('fill', ln.fill);
-        t.setAttribute('font-size', ln.size);
-        if(ln.weight) t.setAttribute('font-weight', ln.weight);
+        t.setAttribute('fill', fill);
+        t.setAttribute('font-size', size);
+        if(weight) t.setAttribute('font-weight', weight);
         g.appendChild(t);
-      });
+        return t;
+      }
+
+      // transparent hover target spanning the label + dot so hover is stable across the whole station
+      var lastRow = baseCount + noteLines.length - 1;
+      var hitTop = Math.min(startY - lineHeight, sy) - 6;
+      var hitBottom = Math.max(startY + lastRow * lineHeight, sy) + 6;
+      var hitX = side === 1 ? RAIL_X : (textX - maxLabelWidth);
+      var hitW = side === 1 ? (textX + maxLabelWidth - RAIL_X) : (RAIL_X - (textX - maxLabelWidth));
+      g.insertBefore(svgEl('rect', {x:hitX, y:hitTop, width:Math.max(0, hitW), height:Math.max(0, hitBottom - hitTop), fill:'transparent', 'pointer-events':'all'}), g.firstChild);
+
+      // date row: if there is extra detail, overlay a collapsed + a hover-only full version
+      if(detailSuffix){
+        addLbl(startY, collapseDate, 'lbl-date lbl-collapse', 10, '#83837e');
+        addLbl(startY, fullDate, 'lbl-date lbl-detail', 10, '#83837e');
+      } else {
+        addLbl(startY, collapseDate, 'lbl-date', 10, '#83837e');
+      }
+      // title rows (always visible)
+      titleLines.forEach(function(t, i){ addLbl(startY + (1 + i) * lineHeight, t, 'lbl-title', 13, '#ededea', 700); });
+      // note rows (revealed on hover)
+      noteLines.forEach(function(t, i){ addLbl(startY + (baseCount + i) * lineHeight, t, 'lbl-note lbl-detail', 11, '#83837e'); });
 
       svg.appendChild(g);
     });
@@ -985,17 +1021,26 @@
     els.rideIcon.textContent = playing ? '■' : '▶';
     els.rideLabel.textContent = playing ? 'Stop' : 'Ride the line';
   }
+  // progressive fill: every checkpoint up to `upto` turns lime; pass -1 to clear all back to grey
+  function markPassed(upto){
+    els.timelineSvg.querySelectorAll('.station').forEach(function(g){
+      var i = parseInt(g.getAttribute('data-index'), 10);
+      g.classList.toggle('passed', i <= upto);
+    });
+  }
   function startRide(){
     var evs = sortedEvents();
     if(evs.length === 0) return;
     ride.playing = true;
     ride.idx = 0;
+    markPassed(-1);
     setPlayingUI(true);
     rideStep();
   }
   function stopRide(){
     ride.playing = false;
     window.clearTimeout(ride.timer);
+    markPassed(-1);
     setPlayingUI(false);
   }
   function rideStep(){
@@ -1003,6 +1048,7 @@
     var evs = sortedEvents();
     if(ride.idx >= evs.length){ stopRide(); return; }
     focusStop(ride.idx, {animate:true});
+    markPassed(ride.idx);
     updateScrubberFromScroll();
     var speed = SPEED_MS[els.speedSelect.value] || SPEED_MS.normal;
     var wait = reducedMotion ? speed.hold : (speed.hold + speed.pan);
